@@ -10,7 +10,7 @@
 namespace ROCKSDB_NAMESPACE {
 
 enum ThreadStallLevels : int {
-  //  kLowFlush,
+  // kLowFlush,
   kL0Stall,
   kPendingBytes,
   kGoodArea,
@@ -248,10 +248,11 @@ class DOTA_Tuner {
   const std::string sst_size = "target_file_size_base";
   const std::string total_l1_size = "max_bytes_for_level_base";
   const std::string max_bg_jobs = "max_background_jobs";
+  const std::string max_flush_threads_opt = "max_background_flushes";
+  const std::string max_compaction_threads_opt = "max_background_compactions";
   const std::string memtable_number = "max_write_buffer_number";
 
   const int core_num;
-  const int max_flush_thread_cap = 8;
   int max_thread = core_num;
   const int min_thread = 2;
   uint64_t max_memtable_size = 512 << 20;
@@ -267,9 +268,12 @@ class DOTA_Tuner {
   void FillUpChangeList(std::vector<ChangePoint>* change_list, TuningOP op);
   void SetBatchSize(std::vector<ChangePoint>* change_list,
                     uint64_t memtable_target, uint64_t sstable_target);
-  void SetThreadNum(std::vector<ChangePoint>* change_list, int target_value);
+  void SetThreadNum(std::vector<ChangePoint>* change_list, int target_value,
+                    bool for_flush = true);
   int CurrentFlushThreads() const { return current_flush_threads_; }
   int CurrentCompactionThreads() const { return current_compaction_threads_; }
+  ThreadStallLevels LastThreadState() const { return last_thread_states; }
+  BatchSizeStallLevels LastBatchState() const { return last_batch_stat; }
 };
 
 enum Stage : int { kSlowStart, kStabilizing };
@@ -312,6 +316,15 @@ class FEAT_Tuner : public DOTA_Tuner {
   double MO_threshold = 0.5;
   double batch_changing_frequency = 0.7;
   int congestion_threads = min_thread;
+  int memtable_pressure_score_ = 0;
+  int compaction_pressure_score_ = 0;
+  int backlog_pressure_score_ = 0;
+  int memtable_relax_counter_ = 0;
+  int compaction_relax_counter_ = 0;
+  int backlog_relax_counter_ = 0;
+  int stall_suspect_counter_ = 0;
+  int size_relax_counter_ = 0;
+  int idle_rounds_counter_ = 0;
   //  int double_ratio = 4;
   SystemScores normalize(SystemScores& origin_score);
 

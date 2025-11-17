@@ -153,7 +153,7 @@ class ReporterAgentWithTuning : public ReporterAgent {
   std::unique_ptr<DOTA_Tuner> tuner;
   bool applying_changes;
   static std::string DOTAHeader() {
-    return "secs_elapsed,interval_qps,memtable_mb,sstable_mb,flush_threads,compaction_threads";
+    return "secs_elapsed,interval_qps,memtable_mb,sstable_mb,flush_threads,compaction_threads,thread_stall,batch_stall";
   }
   int tuning_gap_secs_;
   std::map<std::string, std::string> parameter_map;

@@ -5,9 +5,9 @@ tea=(1)
 fea=(1)
 bench_value="1000"
 bench_compression="none"
-bench_key="24"
+bench_key="16"
 bench_benchmarks="fillrandom,flush,waitforcompaction,stats,sstables"
-bench_nums=(200000000)
+bench_nums=(200000000 400000000)
 threads=(2)
 unis=(1)
 use_rtc=(0)
@@ -16,12 +16,11 @@ number_of_runs=1
 source "$(dirname "$0")/monitor.sh"
 
 current_time=$(date +"%d-%H-%M")
-bench_db_base="/mnt/new1/adoc/"
+bench_db_base="/mnt/new1/adoc-evaluation/"
 output_dir="/home/eros/forRTC/new-middle/adoc/cpu/"
-log_file_dir="/home/eros/forRTC/new-middle/adoc/${bench_nums}m-${current_time}/"
+log_file_dir="/home/eros/forRTC/new-middle/adoc-evaluation/${bench_nums}-${current_time}/"
 mkdir -p "$log_file_dir"
 mkdir -p "$output_dir"
-
 summary_log="${output_dir}${bench_nums}m_cpu_mem_totals_${current_time}.csv"
 echo "elapsed_seconds,use_rtc,uni,num,thread,round,cpu_percent,user_seconds,sys_seconds,max_rss_kb" > "$summary_log"
 
@@ -40,7 +39,7 @@ for num in "${bench_nums[@]}"; do
             log_file=${log_file_dir}out_${num}_uni${uni}_t${utea}_b${ufea}_rtc${rtc}_thread${thread}_round${round}.log
             bench_file="${bench_db_base}${num}_uni${uni}_t${utea}_b${ufea}_rtc${rtc}_thread${thread}_round${round}"
 
-            # rm -rf "$bench_file" && mkdir -p "$bench_file"
+            rm -rf "$bench_file" && mkdir -p "$bench_file"
 
             const_params=" \
               --db=$bench_file \
@@ -48,11 +47,10 @@ for num in "${bench_nums[@]}"; do
               --value_size=$bench_value \
               --benchmarks=$bench_benchmarks \
               --num=$num \
-              --bloom_bits=10 \
               --compression_type=$bench_compression \
-              --max_background_jobs=$thread \
               --statistics \
               --stats_interval_seconds=1 \
+              --report_file=${log_file}.r.csv \
               --TEA_enable=${utea} \
               --FEA_enable=${ufea} \
               --histogram " 

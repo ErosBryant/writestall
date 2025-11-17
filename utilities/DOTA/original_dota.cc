@@ -238,7 +238,7 @@ TuningOP DOTA_Tuner::VoteForOP(SystemScores & /*current_score*/,
 }
 
 inline void DOTA_Tuner::SetThreadNum(std::vector<ChangePoint> *change_list,
-                                     int target_value) {
+                                     int target_value, bool /*for_flush*/) {
   ChangePoint thread_num_cp;
   thread_num_cp.opt = max_bg_jobs;
   thread_num_cp.db_width = true;
@@ -287,6 +287,7 @@ void DOTA_Tuner::FillUpChangeList(std::vector<ChangePoint> *change_list,
                                   TuningOP op) {
   uint64_t current_thread_num = current_opt.max_background_jobs;
   uint64_t current_batch_size = current_opt.write_buffer_size;
+  
   switch (op.BatchOp) {
     case kLinearIncrease:
       SetBatchSize(change_list,

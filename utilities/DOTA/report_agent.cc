@@ -7,6 +7,38 @@
 #include "rocksdb/utilities/DOTA_tuner.h"
 
 namespace ROCKSDB_NAMESPACE {
+namespace {
+// const char* ThreadStallToString(ThreadStallLevels level) {
+//   switch (level) {
+//     case kL0Stall:
+//       return "L0Stall";
+//     case kPendingBytes:
+//       return "PendingBytes";
+//     case kGoodArea:
+//       return "GoodArea";
+//     case kIdle:
+//       return "Idle";
+//     case kBandwidthCongestion:
+//       return "Bandwidth";
+//     // case kLowFlush:
+//     //   return "LowFlush";
+//   }
+//   return "Unknown";
+// }
+
+// const char* BatchStallToString(BatchSizeStallLevels level) {
+//   switch (level) {
+//     case kTinyMemtable:
+//       return "TinyMemtable";
+//     case kStallFree:
+//       return "StallFree";
+//     case kOverFrequent:
+//       return "OverFrequent";
+//   }
+//   return "Unknown";
+// }
+}  // namespace
+
 ReporterAgent::~ReporterAgent() {
   {
     std::unique_lock<std::mutex> lk(mutex_);
@@ -60,13 +92,17 @@ Status ReporterAgentWithTuning::ReportLine(int secs_elapsed,
       tuner ? std::max(0, tuner->CurrentFlushThreads()) : 0;
   int compaction_threads =
       tuner ? std::max(0, tuner->CurrentCompactionThreads()) : 0;
+  // std::string thread_stall =
+  //     tuner ? ThreadStallToString(tuner->LastThreadState()) : "NA";
+  // std::string batch_stall =
+  //     tuner ? BatchStallToString(tuner->LastBatchState()) : "NA";
 
   std::string report =
       std::to_string(secs_elapsed) + "," +
       std::to_string(total_ops_done_snapshot - last_report_) + "," +
       std::to_string(memtable_mb) + "," + std::to_string(sstable_mb) + "," +
       std::to_string(flush_threads) + "," +
-      std::to_string(compaction_threads);
+      std::to_string(compaction_threads) ; // + "," + thread_stall + "," + batch_stall;
   auto s = report_file_->Append(report);
   return s;
 }
